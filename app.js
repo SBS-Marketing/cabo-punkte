@@ -40,6 +40,22 @@
     app.replaceChildren(...(spiel && !entwurf ? spielAnsicht() : startAnsicht()));
   }
 
+  const REGEL_FEHLER = "Grenze: ganze Zahl von 10 bis 999. Strafe: 0 bis 50.";
+  // Eingabefelder, die das übergebene Regel-Objekt direkt ändern
+  function regelFelder(regeln, mitKamikaze = true) {
+    const zahl = (text, key, min, max) => h("label", { class: "regel" }, text,
+      h("input", { type: "number", inputmode: "numeric", min, max, step: 1, required: true, value: regeln[key],
+        oninput: (e) => { regeln[key] = e.target.valueAsNumber; } }));
+    const haken = (text, key) => h("label", { class: "regel" }, text,
+      h("input", { type: "checkbox", checked: regeln[key], onchange: (e) => { regeln[key] = e.target.checked; } }));
+    return [
+      zahl("Spiel endet über", "limit", 10, 999),
+      zahl("Strafe für falsches Cabo", "strafe", 0, 50),
+      haken("Genau auf der Grenze: Punkte halbieren (einmal pro Person)", "halbieren"),
+      mitKamikaze && haken("Kamikaze (zwei 12er und zwei 13er): alle anderen 50", "kamikaze"),
+    ];
+  }
+
   function startAnsicht() {
     entwurf ??= { spieler: ["", ""], regeln: { ...STANDARD } };
     const { regeln } = entwurf;
@@ -56,18 +72,9 @@
         onclick: () => { entwurf.spieler.splice(i, 1); zeichnen(); },
       }, "×"));
 
-    const zahl = (text, key, min, max) => h("label", { class: "regel" }, text,
-      h("input", { type: "number", inputmode: "numeric", min, max, step: 1, required: true, value: regeln[key],
-        oninput: (e) => { regeln[key] = e.target.valueAsNumber; } }));
-    const haken = (text, key) => h("label", { class: "regel" }, text,
-      h("input", { type: "checkbox", checked: regeln[key], onchange: (e) => { regeln[key] = e.target.checked; } }));
-
     const details = h("details", { ontoggle: (e) => { entwurf.offen = e.target.open; }, open: entwurf.offen },
       h("summary", {}, "Regeln anpassen"),
-      zahl("Spiel endet über", "limit", 10, 999),
-      zahl("Strafe für falsches Cabo", "strafe", 0, 50),
-      haken("Genau auf der Grenze: Punkte halbieren (einmal pro Person)", "halbieren"),
-      haken("Kamikaze (zwei 12er und zwei 13er): alle anderen 50", "kamikaze"));
+      regelFelder(regeln));
 
     return [h("form", {
       novalidate: true,
@@ -79,7 +86,7 @@
         }
         if (!e.target.checkValidity()) {
           details.open = true;
-          fehler.textContent = "Grenze: ganze Zahl von 10 bis 999. Strafe: 0 bis 50."; return;
+          fehler.textContent = REGEL_FEHLER; return;
         }
         spiel = { spieler: namen, runden: [], regeln };
         entwurf = null; speichern(); zeichnen();
@@ -123,10 +130,36 @@
       h("p", { class: "hinweis" }, runden.length
         ? "Tippe auf eine Rundennummer, um sie zu ändern."
         : `Wer am wenigsten Punkte hat, gewinnt. Schluss ist, sobald jemand über ${regeln.limit} kommt.`),
+      h("p", { class: "hinweis" }, `Falsches Cabo: plus ${regeln.strafe}. `,
+        h("button", { class: "text", onclick: regelnOeffnen }, "Regeln ändern")),
       h("div", { class: "fuss" }, vorbei
         ? h("button", { class: "haupt", onclick: () => { spiel = { ...spiel, runden: [] }; speichern(); zeichnen(); } }, "Revanche")
         : h("button", { class: "haupt", onclick: () => rundeOeffnen(null) }, `Runde ${runden.length + 1} eintragen`)),
     ].filter(Boolean);
+  }
+
+  // Regeln im laufenden Spiel ändern: alle Runden werden damit neu gerechnet.
+  function regelnOeffnen() {
+    const regeln = { ...spiel.regeln };
+    // Eingetragene Kamikaze-Runden haben keine Kartensummen, brauchen die Regel also weiter.
+    const kamikazeGespielt = spiel.runden.some((r) => r.kamikaze != null);
+    const fehler = h("p", { class: "fehler", role: "alert" });
+    dialog.replaceChildren(h("form", {
+      novalidate: true,
+      onsubmit: (e) => {
+        e.preventDefault();
+        if (!e.target.checkValidity()) { fehler.textContent = REGEL_FEHLER; return; }
+        spiel.regeln = regeln;
+        speichern(); dialog.close(); zeichnen();
+      },
+    },
+    h("h2", { id: "dialog-titel" }, "Regeln ändern"),
+    h("p", { class: "hinweis" }, "Gilt für das ganze Spiel, auch für schon eingetragene Runden."),
+    regelFelder(regeln, !kamikazeGespielt),
+    fehler,
+    h("button", { class: "haupt" }, "Speichern"),
+    h("div", { class: "knoepfe" }, h("button", { type: "button", class: "text", onclick: () => dialog.close() }, "Abbrechen"))));
+    dialog.showModal();
   }
 
   function rundeOeffnen(index) {

@@ -16,7 +16,7 @@ Der Spielstand liegt nur im Browser des Geräts (`localStorage`).
 - Wer genau 100 erreicht, fällt einmal pro Spiel auf 50 zurück.
 - Kommt jemand über 100, ist Schluss. Der niedrigste Stand gewinnt.
 
-Grenze, Strafe, Halbieren und Kamikaze lassen sich vor dem Spiel ändern.
+Grenze, Strafe, Halbieren und Kamikaze lassen sich vor und während des Spiels ändern. Alle Runden werden dann neu gerechnet.
 
 ## Aufbau
 
