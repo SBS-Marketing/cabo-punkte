@@ -1,6 +1,6 @@
 // Reine Punktelogik, ohne Oberfläche. Läuft im Browser (window.Regeln) und in Node (Tests).
 (function (root) {
-  const STANDARD = { limit: 100, strafe: 10, halbieren: true, kamikaze: true };
+  const STANDARD = { limit: 100, strafe: 5, halbieren: true, kamikaze: true };
 
   // runde = { summen: [Kartensumme je Spieler], cabo: Index, kamikaze: Index | null }
   // Ergebnis: Punkte je Spieler für diese Runde

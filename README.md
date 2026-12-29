@@ -10,7 +10,7 @@ Der Spielstand liegt nur im Browser des Geräts (`localStorage`).
 ## Gezählt wird so
 
 - Wer die niedrigste Kartensumme hat, bekommt 0 Punkte, alle anderen ihre Summe.
-- Wer Cabo ruft und nicht am niedrigsten liegt, bekommt die eigene Summe plus 10.
+- Wer Cabo ruft und nicht am niedrigsten liegt, bekommt die eigene Summe plus 5 (in manchen Ausgaben 10, einstellbar).
 - Bei Gleichstand gewinnt, wer Cabo gerufen hat.
 - Kamikaze (zwei 12er und zwei 13er): 0 Punkte, alle anderen 50.
 - Wer genau 100 erreicht, fällt einmal pro Spiel auf 50 zurück.

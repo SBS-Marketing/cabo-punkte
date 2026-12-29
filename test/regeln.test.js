@@ -10,13 +10,13 @@ test("Cabo mit niedrigster Summe gibt 0 Punkte", () => {
   assert.deepEqual(rundenPunkte(r([4, 9, 12], 0), STANDARD), [0, 9, 12]);
 });
 test("Falsches Cabo: Summe plus Strafe, Niedrigster bekommt 0", () => {
-  assert.deepEqual(rundenPunkte(r([8, 5, 12], 0), STANDARD), [18, 0, 12]);
+  assert.deepEqual(rundenPunkte(r([8, 5, 12], 0), STANDARD), [13, 0, 12]);
 });
 test("Gleichstand mit Cabo-Rufer: nur der Rufer bekommt 0", () => {
   assert.deepEqual(rundenPunkte(r([5, 5, 12], 1), STANDARD), [5, 0, 12]);
 });
 test("Gleichstand ohne Cabo-Rufer: beide bekommen 0", () => {
-  assert.deepEqual(rundenPunkte(r([5, 5, 12], 2), STANDARD), [0, 0, 22]);
+  assert.deepEqual(rundenPunkte(r([5, 5, 12], 2), STANDARD), [0, 0, 17]);
 });
 test("Kamikaze: 0 Punkte, alle anderen 50", () => {
   assert.deepEqual(rundenPunkte(r([3, 50, 7], 0, 1), STANDARD), [50, 0, 50]);
